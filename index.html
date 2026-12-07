@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roastery – Coffee & Brewing Gear</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14262b;--muted:#5d6e72;--bg:#eef2f0;--card:#fff;--brand:#0f4c4a;--accent:#f2b705;--line:#d5dedb;--danger:#b3261e;--r:14px}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Bricolage Grotesque',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{background:var(--brand);color:#fff;position:sticky;top:0;z-index:20}
+.bar{max-width:1100px;margin:auto;padding:12px 20px;display:flex;gap:16px;align-items:center}
+.logo{font-weight:800;font-size:1.5rem;letter-spacing:-.5px}
+.search{flex:1;padding:10px 14px;border-radius:99px;border:0;background:#fff;color:var(--ink)}
+.cartbtn{background:var(--accent);color:var(--ink);border:0;border-radius:99px;padding:10px 18px;font-weight:600}
+.hero{max-width:1100px;margin:28px auto 8px;padding:0 20px}
+.hero h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.05;font-weight:800;letter-spacing:-1.5px;max-width:14ch}
+.hero p{color:var(--muted);margin-top:10px;max-width:50ch}
+.tools{max-width:1100px;margin:20px auto;padding:0 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 16px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tools select{margin-left:auto;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.grid{max-width:1100px;margin:auto;padding:0 20px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{background:var(--card);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line)}
+.pic{height:150px;display:grid;place-items:center;font-size:4rem}
+.info{padding:14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.info h3{font-size:1.05rem}
+.info small{color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px}
+.price{font-weight:800;font-size:1.15rem}
+.add{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:8px 14px}
+.add:hover{background:#0a3836}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px}
+/* drawer + modal */
+.shade{position:fixed;inset:0;background:rgba(10,20,22,.5);display:none;z-index:30}
+.shade.open{display:block}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(400px,100%);background:var(--card);z-index:40;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.dh{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);font-weight:800;font-size:1.2rem}
+.x{background:none;border:0;font-size:1.5rem}
+.items{flex:1;overflow:auto;padding:10px 20px}
+.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.item .em{font-size:2rem}
+.item .n{flex:1}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.rm{background:none;border:0;color:var(--danger);font-size:.8rem}
+.foot{padding:16px 20px;border-top:1px solid var(--line)}
+.line{display:flex;justify-content:space-between;margin-bottom:6px}
+.line.t{font-weight:800;font-size:1.15rem}
+.promo{display:flex;gap:8px;margin:8px 0}
+.promo input{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.promo button{border:1px solid var(--ink);background:#fff;border-radius:10px;padding:0 12px}
+.btn{width:100%;background:var(--ink);color:#fff;border:0;border-radius:12px;padding:12px;font-weight:600;margin-top:8px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(460px,92%);max-height:90vh;overflow:auto;background:var(--card);border-radius:var(--r);padding:24px;z-index:50;display:none}
+.modal.open{display:block}
+.modal h2{margin-bottom:14px}
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.f input,.f select{padding:10px;border:1px solid var(--line);border-radius:10px}
+.f .err{color:var(--danger);font-size:.8rem;min-height:1em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ok{text-align:center}.ok .em{font-size:3.5rem}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;z-index:60;transition:transform .25s}
+.toast.show{transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="logo">Roastery</div>
+    <input class="search" id="q" type="search" placeholder="Search coffee, grinders, mugs…" aria-label="Search products">
+    <button class="cartbtn" id="openCart">Cart (<span id="count">0</span>)</button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Fresh-roasted. Shipped this week.</h1>
+  <p>Small-batch beans and the gear to brew them well. Free delivery on orders over ₹1,500.</p>
+</section>
+
+<div class="tools">
+  <div id="cats"></div>
+  <select id="sort" aria-label="Sort products">
+    <option value="def">Featured</option>
+    <option value="lo">Price: low to high</option>
+    <option value="hi">Price: high to low</option>
+    <option value="az">Name: A to Z</option>
+  </select>
+</div>
+
+<main class="grid" id="grid"></main>
+
+<div class="shade" id="shade"></div>
+
+<aside class="drawer" id="drawer" aria-label="Shopping cart">
+  <div class="dh">Your cart <button class="x" id="closeCart" aria-label="Close cart">×</button></div>
+  <div class="items" id="items"></div>
+  <div class="foot">
+    <div class="promo"><input id="promo" placeholder="Promo code (try BREW10)"><button id="applyPromo">Apply</button></div>
+    <div class="line"><span>Subtotal</span><span id="sub"></span></div>
+    <div class="line"><span>Discount</span><span id="disc"></span></div>
+    <div class="line"><span>Delivery</span><span id="ship"></span></div>
+    <div class="line t"><span>Total</span><span id="total"></span></div>
+    <button class="btn" id="checkout">Checkout</button>
+  </div>
+</aside>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div id="formView">
+    <h2>Delivery & payment</h2>
+    <div class="f"><label for="name">Full name</label><input id="name" autocomplete="name"><span class="err"></span></div>
+    <div class="f"><label for="email">Email</label><input id="email" type="email" autocomplete="email"><span class="err"></span></div>
+    <div class="f"><label for="addr">Address</label><input id="addr" autocomplete="street-address"><span class="err"></span></div>
+    <div class="two">
+      <div class="f"><label for="city">City</label><input id="city"><span class="err"></span></div>
+      <div class="f"><label for="pin">PIN code</label><input id="pin" inputmode="numeric" maxlength="6"><span class="err"></span></div>
+    </div>
+    <div class="f"><label for="pay">Payment method</label>
+      <select id="pay"><option>Cash on delivery</option><option>UPI</option><option>Credit / debit card</option></select></div>
+    <div class="line t"><span>Order total</span><span id="mTotal"></span></div>
+    <button class="btn" id="place">Place order</button>
+    <button class="btn" id="cancel" style="background:#fff;color:var(--ink);border:1px solid var(--line)">Back to cart</button>
+  </div>
+  <div class="ok" id="okView" hidden>
+    <div class="em">✅</div>
+    <h2>Order placed</h2>
+    <p id="okMsg"></p>
+    <button class="btn" id="done">Continue shopping</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ---------- Data: edit this list to change your products ---------- */
+const PRODUCTS = [
+  {id:1,name:"Ethiopia Yirgacheffe",cat:"Coffee",price:649,emoji:"☕",bg:"#d9ead3",note:"Floral, citrus, 250 g"},
+  {id:2,name:"Coorg Estate Medium Roast",cat:"Coffee",price:499,emoji:"🫘",bg:"#f1e3c9",note:"Chocolate, nutty, 250 g"},
+  {id:3,name:"Colombia Huila",cat:"Coffee",price:599,emoji:"☕",bg:"#e5dccb",note:"Caramel, red apple, 250 g"},
+  {id:4,name:"Decaf Swiss Water",cat:"Coffee",price:549,emoji:"🫘",bg:"#dfe8ee",note:"Smooth, cocoa, 250 g"},
+  {id:5,name:"Hand Coffee Grinder",cat:"Gear",price:2499,emoji:"⚙️",bg:"#e3e3ea",note:"Steel burrs, 30 g capacity"},
+  {id:6,name:"Pour-over Dripper",cat:"Gear",price:1299,emoji:"🫖",bg:"#f4dcd3",note:"Ceramic, fits 1–4 cups"},
+  {id:7,name:"French Press 600 ml",cat:"Gear",price:1799,emoji:"🧉",bg:"#d8e6e1",note:"Double-wall stainless steel"},
+  {id:8,name:"Digital Scale with Timer",cat:"Gear",price:1599,emoji:"⚖️",bg:"#e8e6d8",note:"0.1 g precision"},
+  {id:9,name:"Stoneware Mug",cat:"Mugs",price:449,emoji:"🍵",bg:"#f6e0b8",note:"320 ml, handmade glaze"},
+  {id:10,name:"Insulated Travel Mug",cat:"Mugs",price:999,emoji:"🥤",bg:"#d5e0f0",note:"Keeps hot for 6 hours"}
+];
+const FREE_SHIP_OVER = 1500, SHIP_FEE = 79, PROMOS = {BREW10:0.10, FIRST15:0.15};
+
+/* ---------- State ---------- */
+let cart = load('cart', {});          // {productId: qty}
+let promo = load('promo', null);      // "BREW10" or null
+let cat = 'All';
+function load(k, d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch(e){ return d } }
+function save(){ try{ localStorage.setItem('cart',JSON.stringify(cart)); localStorage.setItem('promo',JSON.stringify(promo)) }catch(e){} }
+const $ = id => document.getElementById(id);
+const inr = n => '₹' + n.toLocaleString('en-IN');
+
+/* ---------- Catalogue ---------- */
+function renderCats(){
+  const cats = ['All', ...new Set(PRODUCTS.map(p=>p.cat))];
+  $('cats').innerHTML = cats.map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${c}">${c}</button>`).join(' ');
+}
+function renderGrid(){
+  const q = $('q').value.trim().toLowerCase();
+  let list = PRODUCTS.filter(p => (cat==='All'||p.cat===cat) && (p.name+p.note+p.cat).toLowerCase().includes(q));
+  const s = $('sort').value;
+  if(s==='lo') list.sort((a,b)=>a.price-b.price);
+  if(s==='hi') list.sort((a,b)=>b.price-a.price);
+  if(s==='az') list.sort((a,b)=>a.name.localeCompare(b.name));
+  $('grid').innerHTML = list.length ? list.map(p=>`
+    <article class="card">
+      <div class="pic" style="background:${p.bg}" aria-hidden="true">${p.emoji}</div>
+      <div class="info"><h3>${p.name}</h3><small>${p.note}</small>
+        <div class="row"><span class="price">${inr(p.price)}</span>
+        <button class="add" data-add="${p.id}" aria-label="Add ${p.name} to cart">Add to cart</button></div>
+      </div>
+    </article>`).join('') : '<p class="empty">No products match your search. Try another word or category.</p>';
+}
+
+/* ---------- Cart ---------- */
+function totals(){
+  const sub = Object.entries(cart).reduce((s,[id,q])=>s+PRODUCTS.find(p=>p.id==id).price*q,0);
+  const disc = promo ? Math.round(sub*PROMOS[promo]) : 0;
+  const after = sub - disc;
+  const ship = sub===0 ? 0 : (after>=FREE_SHIP_OVER ? 0 : SHIP_FEE);
+  return {sub,disc,ship,total:after+ship};
+}
+function renderCart(){
+  const ids = Object.keys(cart);
+  $('count').textContent = ids.reduce((s,id)=>s+cart[id],0);
+  $('items').innerHTML = ids.length ? ids.map(id=>{
+    const p = PRODUCTS.find(x=>x.id==id), q = cart[id];
+    return `<div class="item"><div class="em" aria-hidden="true">${p.emoji}</div>
+      <div class="n"><strong>${p.name}</strong><br><small>${inr(p.price)}</small><br>
+        <button class="rm" data-rm="${id}">Remove</button></div>
+      <div class="qty"><button data-dec="${id}" aria-label="Decrease quantity">−</button><span>${q}</span><button data-inc="${id}" aria-label="Increase quantity">+</button></div></div>`;
+  }).join('') : '<p class="empty">Your cart is empty. Add something from the shop.</p>';
+  const t = totals();
+  $('sub').textContent = inr(t.sub);
+  $('disc').textContent = t.disc ? '−'+inr(t.disc) : '–';
+  $('ship').textContent = t.sub ? (t.ship ? inr(t.ship) : 'Free') : '–';
+  $('total').textContent = inr(t.total);
+  $('checkout').disabled = !ids.length;
+  if(promo) $('promo').value = promo;
+  save();
+}
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),1800) }
+function openPanel(el){ $('shade').classList.add('open'); el.classList.add('open') }
+function closeAll(){ ['shade','drawer','modal'].forEach(i=>$(i).classList.remove('open')) }
+
+/* ---------- Events ---------- */
+$('cats').onclick = e => { const c=e.target.dataset.c; if(c){cat=c; renderCats(); renderGrid()} };
+$('q').oninput = renderGrid;
+$('sort').onchange = renderGrid;
+$('grid').onclick = e => {
+  const id = e.target.dataset.add; if(!id) return;
+  cart[id] = (cart[id]||0)+1; renderCart();
+  toast(PRODUCTS.find(p=>p.id==id).name+' added to cart');
+};
+$('items').onclick = e => {
+  const d = e.target.dataset;
+  if(d.inc) cart[d.inc]++;
+  if(d.dec){ cart[d.dec]--; if(cart[d.dec]<=0) delete cart[d.dec] }
+  if(d.rm) delete cart[d.rm];
+  renderCart();
+};
+$('openCart').onclick = () => openPanel($('drawer'));
+$('closeCart').onclick = closeAll;
+$('shade').onclick = closeAll;
+document.onkeydown = e => { if(e.key==='Escape') closeAll() };
+$('applyPromo').onclick = () => {
+  const c = $('promo').value.trim().toUpperCase();
+  if(!c){ promo=null; renderCart(); return toast('Promo removed') }
+  if(PROMOS[c]){ promo=c; renderCart(); toast(`${c} applied: ${PROMOS[c]*100}% off`) }
+  else toast('Invalid promo code. Try BREW10');
+};
+
+/* ---------- Checkout ---------- */
+$('checkout').onclick = () => {
+  $('mTotal').textContent = inr(totals().total);
+  $('formView').hidden = false; $('okView').hidden = true;
+  $('drawer').classList.remove('open'); openPanel($('modal'));
+};
+$('cancel').onclick = () => { $('modal').classList.remove('open'); $('drawer').classList.add('open') };
+const rules = {
+  name:v=>v.trim().length>=2||'Enter your full name',
+  email:v=>/^\S+@\S+\.\S+$/.test(v)||'Enter a valid email address',
+  addr:v=>v.trim().length>=5||'Enter your delivery address',
+  city:v=>v.trim().length>=2||'Enter your city',
+  pin:v=>/^\d{6}$/.test(v)||'Enter a 6-digit PIN code'
+};
+$('place').onclick = () => {
+  let valid = true;
+  for(const k in rules){
+    const input=$(k), r=rules[k](input.value);
+    input.nextElementSibling.textContent = r===true ? '' : r;
+    if(r!==true) valid=false;
+  }
+  if(!valid) return;
+  const orderId = 'RO-' + Date.now().toString().slice(-6);
+  const t = totals();
+  $('okMsg').textContent = `Thanks, ${$('name').value.trim()}. Order ${orderId} (${inr(t.total)}, ${$('pay').value}) will be sent to ${$('city').value.trim()}. A confirmation goes to ${$('email').value.trim()}.`;
+  $('formView').hidden = true; $('okView').hidden = false;
+  cart = {}; promo = null; $('promo').value=''; renderCart();
+};
+$('done').onclick = closeAll;
+
+renderCats(); renderGrid(); renderCart();
+</script>
+</body>
+</html>
